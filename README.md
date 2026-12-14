@@ -51,6 +51,52 @@ XXL-JOB 是一个开源且免费项目，其正在进行的开发完全得益于
 - [English Documentation](https://www.xuxueli.com/xxl-job/en/)
 
 
+## GaussDB / PostgreSQL 协议适配（本仓库定制）
+
+本仓库基于 XXL-JOB 2.4.2 增加了 GaussDB（PostgreSQL 协议）适配：原 MySQL Mapper 和配置保持不变，新增 `mybatis-mapper-gaussdb/` 与 `application-gaussdb.properties`，通过 Spring profile 二选一使用，不支持单实例同时双库双写。
+
+### 1. 初始化数据库
+
+```bash
+# 脚本会自动 CREATE DATABASE IF NOT EXISTS xxl_job DBCOMPATIBILITY = 'PG' 并切换到该库
+gsql -d postgres -f doc/db/tables_xxl_job_gaussdb.sql
+```
+
+### 2. 放置 GaussDB 驱动
+
+将匹配 **GaussDB V2.0-10.0.0 / 内核 V2.0-507.0.0** 的官方 `gsjdbc4.jar` 放到：
+
+```text
+xxl-job-admin/lib/gaussdb/gsjdbc4.jar
+```
+
+该驱动使用 `org.postgresql.Driver` + `jdbc:postgresql`，不要与开源 `postgresql-*.jar` 混用。可用 `-Dgaussdb.jdbc.jar=/path/to/gsjdbc4.jar` 覆盖路径。
+
+### 3. 构建
+
+```bash
+mvn -Pgaussdb -DskipTests -pl xxl-job-admin -am package
+```
+
+该命令会同时打包 MySQL 驱动和 GaussDB 驱动，以及两套 Mapper；默认仍跑 MySQL，激活 `gaussdb` profile 后跑 GaussDB。
+
+### 4. 运行
+
+```bash
+export XXL_JOB_DB_URL='jdbc:postgresql://<host>:<port>/xxl_job?currentSchema=xxl_job&prepareThreshold=5'
+export XXL_JOB_DB_USER='<user>'
+export XXL_JOB_DB_PASSWORD='<password>'
+
+java -jar xxl-job-admin/target/xxl-job-admin-2.4.2.jar --spring.profiles.active=gaussdb
+```
+
+### 5. 构建镜像
+
+```bash
+docker build -t registry-chengdu.nx-code.com/bu3/dfcv/xxl-job-admin:v2.4.2-gaussdb-mysqldb -f xxl-job-admin/Dockerfile xxl-job-admin
+docker push registry-chengdu.nx-code.com/bu3/dfcv/xxl-job-admin:v2.4.2-gaussdb-mysqldb
+```
+
 ## Communication    
 - [社区交流](https://www.xuxueli.com/page/community.html)
 
