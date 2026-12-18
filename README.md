@@ -90,7 +90,36 @@ export XXL_JOB_DB_PASSWORD='<password>'
 java -jar xxl-job-admin/target/xxl-job-admin-2.4.2.jar --spring.profiles.active=gaussdb
 ```
 
-### 5. 构建镜像
+### 5. 一主一备一日志（GaussDB 集中式版）JDBC 连接
+
+集中式版一主一备一日志场景，应用直连主 DN；URL 中列出主、备两个 DN 地址，由驱动自动寻主。**必须配置 `targetServerType=master`**，否则驱动可能随机连到只读备 DN，导致所有写操作报 `cannot execute UPDATE in a read-only transaction`（SQLSTATE 25006）。
+
+```text
+spring.datasource.url=jdbc:postgresql://10.131.22.114:8000,10.131.22.155:8000/xxl_job?currentSchema=xxl_job&prepareThreshold=5&targetServerType=master&connectTimeout=2&socketTimeout=2
+spring.datasource.driver-class-name=org.postgresql.Driver
+```
+
+关键参数说明：
+
+| 参数 | 作用 |
+|---|---|
+| `targetServerType=master` | 逐个校验候选节点角色，只连主 DN；全为备机时直接失败，不退化连备库 |
+| `currentSchema=xxl_job` | 与建表脚本的 schema 保持一致；表建在 `public` 时改为 `currentSchema=public` |
+| `prepareThreshold=5` | 预编译语句缓存阈值，保持默认 |
+| `connectTimeout=2` / `socketTimeout=2` | 官方推荐，避免网络故障时长时间等待 |
+| `loadBalanceHosts` | **不要开启**，会把连接分摊到备 DN，备 DN 不可写 |
+
+容器部署时，若参数经 `sh -c $PARAMS` 传递，URL 中的 `&` 会被 shell 解释为后台符号导致截断。推荐用环境变量注入，避免 shell 二次解析：
+
+```yaml
+env:
+  - name: SPRING_DATASOURCE_URL
+    value: "jdbc:postgresql://10.131.22.114:8000,10.131.22.155:8000/xxl_job?currentSchema=xxl_job&prepareThreshold=5&targetServerType=master&connectTimeout=2&socketTimeout=2"
+```
+
+用环境变量时须删除命令行中的 `--spring.datasource.url`（命令行优先级更高，会覆盖环境变量）。可用 `kubectl exec <pod> -- ps -ef | grep java` 确认 Java 收到的 URL 完整、包含 `&targetServerType=master`。
+
+### 6. 构建镜像
 
 ```bash
 docker build -t registry-chengdu.nx-code.com/bu3/dfcv/xxl-job-admin:v2.4.2-gaussdb-mysqldb -f xxl-job-admin/Dockerfile xxl-job-admin
