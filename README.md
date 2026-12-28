@@ -62,15 +62,50 @@ XXL-JOB 是一个开源且免费项目，其正在进行的开发完全得益于
 gsql -d postgres -f doc/db/tables_xxl_job_gaussdb.sql
 ```
 
-### 2. 放置 GaussDB 驱动
+### 2. 从华为云官方渠道获取 GaussDB 驱动
 
-将匹配 **GaussDB V2.0-10.0.0 / 内核 V2.0-507.0.0** 的官方 `gsjdbc4.jar` 放到：
+`gsjdbc4.jar` 的官方获取方式是：**从华为云支持中心下载与数据库版本匹配的驱动包，校验并解压后取得 `gsjdbc4.jar`**。Maven 中央仓库没有 GaussDB（集中式/分布式）驱动的官方坐标，在中央仓库搜索不到属于正常现象；不要使用开源 PostgreSQL 驱动或其他来源不明的文件替代。
+
+官方页面：
+
+- [获取驱动 jar 包并配置 JDK 环境（V2.0-10.x）](https://support.huaweicloud.com/distributed-devg-v10-gaussdb/gaussdb-12-0079.html)
+- [华为云 GaussDB 用户指南](https://support.huaweicloud.com/usermanual-gaussdb/gaussdb_01_504.html)
+
+本仓库已验证的版本对应关系：
+
+| 项目 | 版本 |
+|---|---|
+| 华为云 Stack | 8.6.1 |
+| GaussDB 版本 | 26.861.0 |
+| 数据库引擎版本 | V2.0-10.0.0 |
+| 内核引擎版本 | 507.0.0 |
+
+获取步骤：
+
+1. 使用华为云账号打开上述官方页面，在「驱动包下载列表」中选择 **V2.0-10.x**，同时下载驱动包和 `.sha256` 校验包。页面提供的下载地址可能随版本更新，应以页面中与目标数据库版本匹配的包为准。
+2. 校验驱动包，确认其在传输或存储过程中未被篡改。
+3. 解压驱动包，进入部署形态目录。JDBC 驱动包不区分部署形态，`Centralized` / `Distributed` 任意一种目录中的 JDBC 驱动均可用于集中式或分布式 GaussDB。
+4. 根据运行环境选择 JDK 发布包：`java -version` 为 `1.8.x`、`17.x`、`21.x` 时，分别选择 JDK8、JDK17、JDK21 发布包。
+5. 解压 JDBC 发布包，取得 `gsjdbc4.jar`，放到以下目录：
 
 ```text
 xxl-job-admin/lib/gaussdb/gsjdbc4.jar
 ```
 
-该驱动使用 `org.postgresql.Driver` + `jdbc:postgresql`，不要与开源 `postgresql-*.jar` 混用。可用 `-Dgaussdb.jdbc.jar=/path/to/gsjdbc4.jar` 覆盖路径。
+Linux 下可在驱动包和校验包所在目录执行：
+
+```bash
+F=$(echo DBS-GaussDB-driver\*.tar.gz)
+echo "$(awk '{print $1}' "$F.sha256")  $F" | sha256sum -c -
+```
+
+输出 `OK` 表示校验通过。Windows 下使用 `cmd` 执行，并将计算结果与 `.sha256` 文件中的 Hash 对比：
+
+```bat
+certutil -hashfile <驱动包完整路径> sha256
+```
+
+该驱动使用 `org.postgresql.Driver` + `jdbc:postgresql`，不要与开源 `postgresql-*.jar` 混用。可用 `-Dgaussdb.jdbc.jar=/path/to/gsjdbc4.jar` 覆盖路径。驱动包属于外部软件，本仓库不内置其二进制文件，构建前需按上述步骤获取并放置。
 
 ### 3. 构建
 
