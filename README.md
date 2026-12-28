@@ -33,8 +33,8 @@
 
 
 ## Introduction
-XXL-JOB is a distributed task scheduling framework. 
-It's core design goal is to develop quickly and learn simple, lightweight, and easy to expand. 
+XXL-JOB is a distributed task scheduling framework.
+It's core design goal is to develop quickly and learn simple, lightweight, and easy to expand.
 Now, it's already open source, and many companies use it in production environments, real "out-of-the-box".
 
 XXL-JOB是一个分布式任务调度平台，其核心设计目标是开发迅速、学习简单、轻量级、易扩展。现已开放源代码并接入多家公司线上产品线，开箱即用。
@@ -161,7 +161,7 @@ docker build -t registry-chengdu.nx-code.com/bu3/dfcv/xxl-job-admin:v2.4.2-gauss
 docker push registry-chengdu.nx-code.com/bu3/dfcv/xxl-job-admin:v2.4.2-gaussdb-mysqldb
 ```
 
-## Communication    
+## Communication
 - [社区交流](https://www.xuxueli.com/page/community.html)
 
 
@@ -239,7 +239,7 @@ docker push registry-chengdu.nx-code.com/bu3/dfcv/xxl-job-admin:v2.4.2-gaussdb-m
 据最新统计, 自2016-01-21接入至2017-12-01期间，该系统已调度约100万次，表现优异。新接入应用推荐使用最新版本，因为经过数十个版本的更新，系统的任务模型、UI交互模型以及底层调度通讯模型都有了较大的优化和提升，核心功能更加稳定高效。
 
 至今，XXL-JOB已接入多家公司的线上产品线，接入场景如电商业务，O2O业务和大数据作业等，截止最新统计时间为止，XXL-JOB已接入的公司包括不限于：
-    
+
 	- 1、大众点评【美团点评】
 	- 2、山东学而网络科技有限公司；
 	- 3、安徽慧通互联科技有限公司；
@@ -904,7 +904,7 @@ docker push registry-chengdu.nx-code.com/bu3/dfcv/xxl-job-admin:v2.4.2-gaussdb-m
     - 662、北京华益精点生物技术有限公司
     - 663、马士基（中国）航运有限公司【马士基】
     - 664、陕西美咚网络科技有限公司
-    - 665、山东新北洋信息技术股份有限公司 
+    - 665、山东新北洋信息技术股份有限公司
     - 666、福建中瑞文化发展集团有限公司
     - 667、黑龙江省建工集团有限责任公司【黑龙江省建工】
     - 668、志信能达安全科技(广州)有限公司
